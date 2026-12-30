@@ -253,3 +253,136 @@ async function prepararConfiguracaoQZ() {
     };
 
 }
+// =====================================================
+// FORMATAR VALOR MONETÁRIO
+// =====================================================
+
+function formatarValor(valor) {
+
+    return Number(valor || 0)
+        .toFixed(2)
+        .replace(".", ",");
+
+}
+
+
+// =====================================================
+// ESCAPAR TEXTO HTML
+// =====================================================
+
+function escaparHTML(texto) {
+
+    if (texto === null || texto === undefined) {
+        return "";
+    }
+
+    return String(texto)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+}
+
+
+// =====================================================
+// MONTAR COMPROVANTE DO CREDIÁRIO
+// =====================================================
+
+function montarComprovanteFuncionario(dados) {
+
+    const nomeFuncionario =
+        escaparHTML(dados.nomeFuncionario);
+
+    const descricao =
+        escaparHTML(dados.descricao || "Consumo");
+
+    const valor =
+        formatarValor(dados.valor);
+
+    const dataHora =
+        escaparHTML(dados.dataHora);
+
+    return `
+
+        <div style="
+            font-family: Arial, sans-serif;
+            color: #000;
+            font-size: 12px;
+        ">
+
+            <div style="text-align:center;">
+
+                <strong style="font-size:18px;">
+                    HOTEL DO BAÚ
+                </strong>
+
+                <div style="
+                    font-size:16px;
+                    font-weight:bold;
+                    margin-top:8px;
+                ">
+                    CREDIÁRIO FUNCIONÁRIO
+                </div>
+
+            </div>
+
+            <div style="
+                border-top:1px dashed #000;
+                margin:10px 0;
+            "></div>
+
+            <div style="margin-bottom:8px;">
+                <strong>FUNCIONÁRIO:</strong>
+                <br>
+                ${nomeFuncionario}
+            </div>
+
+            <div style="margin-bottom:8px;">
+                <strong>DATA:</strong>
+                <br>
+                ${dataHora}
+            </div>
+
+            <div style="
+                border-top:1px dashed #000;
+                margin:10px 0;
+            "></div>
+
+            <div style="margin-bottom:8px;">
+                <strong>DESCRIÇÃO:</strong>
+                <br>
+                ${descricao}
+            </div>
+
+            <div style="
+                border-top:1px dashed #000;
+                margin:10px 0;
+            "></div>
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                font-size:17px;
+                font-weight:bold;
+            ">
+                <span>VALOR</span>
+                <span>R$ ${valor}</span>
+            </div>
+
+            <div style="
+                text-align:center;
+                margin-top:16px;
+                font-size:11px;
+            ">
+                CONTROLE INTERNO
+                <br>
+                NÃO É DOCUMENTO FISCAL
+            </div>
+
+        </div>
+
+    `;
+
+}
