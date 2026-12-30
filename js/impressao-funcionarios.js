@@ -125,24 +125,34 @@ async function conectarQZTray() {
     // Configura certificado e assinatura.
     if (!window.__hotelBauFuncionariosQZSecurityConfigured) {
 
-        qzTray.security.setCertificatePromise(resolve => {
+     qzTray.security.setCertificatePromise((resolve, reject) => {
 
-            fetch("http://127.0.0.1:8183/certificate", {
-                cache: "no-store",
-                targetAddressSpace: "loopback"
-            })
-            .then(response => {
+    fetch("http://127.0.0.1:8183/certificate", {
+        cache: "no-store",
+        targetAddressSpace: "loopback"
+    })
+    .then(response => {
 
-                if (!response.ok) {
-                    throw new Error("Falha ao carregar certificado.");
-                }
+        if (!response.ok) {
+            throw new Error("Falha ao carregar certificado.");
+        }
 
-                return response.text();
+        return response.text();
 
-            })
-            .then(resolve);
+    })
+    .then(resolve)
+    .catch(erro => {
 
-        });
+        console.error(
+            "Erro ao carregar certificado do QZ Tray:",
+            erro
+        );
+
+        reject(erro);
+
+    });
+
+});
 
         qzTray.security.setSignatureAlgorithm("SHA512");
 
