@@ -191,3 +191,65 @@ async function conectarQZTray() {
     return qzTray;
 
 }
+// =====================================================
+// LOCALIZAR IMPRESSORA POS-80
+// =====================================================
+
+async function obterImpressoraFuncionarios(qzTray) {
+
+    // Reutiliza a impressora já localizada.
+    if (window.__hotelBauFuncionariosPrinter) {
+        return window.__hotelBauFuncionariosPrinter;
+    }
+
+    const impressoras = await qzTray.printers.find();
+
+    const lista = Array.isArray(impressoras)
+        ? impressoras
+        : [impressoras];
+
+    const impressora = lista.find(nome =>
+        String(nome).toUpperCase().includes("POS-80")
+    );
+
+    if (!impressora) {
+        throw new Error("Impressora POS-80 não encontrada.");
+    }
+
+    window.__hotelBauFuncionariosPrinter = impressora;
+
+    return impressora;
+}
+// =====================================================
+// PREPARAR CONFIGURAÇÃO DE IMPRESSÃO
+// =====================================================
+
+async function prepararConfiguracaoQZ() {
+
+    const qzTray = await conectarQZTray();
+
+    const impressora =
+        await obterImpressoraFuncionarios(qzTray);
+
+    const configuracao =
+        await obterConfiguracaoImpressora();
+
+    const configuracaoQZ = qzTray.configs.create(
+        impressora,
+        {
+            size: {
+                width: 80
+            },
+            units: "mm",
+            margins: 3,
+            copies: 1
+        }
+    );
+
+    return {
+        qzTray,
+        configuracaoQZ,
+        configuracao
+    };
+
+}
