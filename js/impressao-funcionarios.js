@@ -66,6 +66,29 @@ async function obterConfiguracaoImpressora() {
 
 }
 // =====================================================
+// BUSCAR CERTIFICADO DO QZ TRAY
+// =====================================================
+
+async function buscarCertificadoQZ() {
+
+    const resposta = await fetch(
+        "http://127.0.0.1:8183/certificate",
+        {
+            cache: "no-store",
+            targetAddressSpace: "loopback"
+        }
+    );
+
+    if (!resposta.ok) {
+        throw new Error(
+            "Falha ao carregar certificado do QZ Tray."
+        );
+    }
+
+    return await resposta.text();
+
+}
+// =====================================================
 // CONEXÃO COM QZ TRAY
 // =====================================================
 
@@ -125,34 +148,24 @@ async function conectarQZTray() {
     // Configura certificado e assinatura.
     if (!window.__hotelBauFuncionariosQZSecurityConfigured) {
 
-     qzTray.security.setCertificatePromise((resolve, reject) => {
+        qzTray.security.setCertificatePromise(
+            (resolve, reject) => {
 
-    fetch("http://127.0.0.1:8183/certificate", {
-        cache: "no-store",
-        targetAddressSpace: "loopback"
-    })
-    .then(response => {
+                buscarCertificadoQZ()
+                    .then(resolve)
+                    .catch(erro => {
 
-        if (!response.ok) {
-            throw new Error("Falha ao carregar certificado.");
-        }
+                        console.error(
+                            "Erro ao buscar certificado:",
+                            erro
+                        );
 
-        return response.text();
+                        reject(erro);
 
-    })
-    .then(resolve)
-    .catch(erro => {
+                    });
 
-        console.error(
-            "Erro ao carregar certificado do QZ Tray:",
-            erro
+            }
         );
-
-        reject(erro);
-
-    });
-
-});
 
         qzTray.security.setSignatureAlgorithm("SHA512");
 
