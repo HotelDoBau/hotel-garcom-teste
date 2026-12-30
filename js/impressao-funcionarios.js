@@ -409,3 +409,78 @@ function montarComprovanteFuncionario(dados) {
     `;
 
 }
+// =====================================================
+// IMPRIMIR COMPROVANTE DO FUNCIONÁRIO
+// =====================================================
+
+export async function imprimirComprovanteFuncionario(dados) {
+
+    if (impressaoEmAndamento) {
+
+        throw new Error(
+            "Já existe uma impressão em andamento."
+        );
+
+    }
+
+    impressaoEmAndamento = true;
+
+    let impressaoConcluida = false;
+
+    try {
+
+        const {
+            qzTray,
+            configuracaoQZ
+        } = await prepararConfiguracaoQZ();
+
+        const comprovante =
+            montarComprovanteFuncionario(dados);
+
+        await qzTray.print(
+            configuracaoQZ,
+            [
+                {
+                    type: "html",
+                    format: "plain",
+                    data: comprovante
+                }
+            ]
+        );
+
+        impressaoConcluida = true;
+
+        console.log(
+            "Comprovante do funcionário enviado para impressão."
+        );
+
+        return true;
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao imprimir comprovante do funcionário:",
+            erro
+        );
+
+        throw erro;
+
+    } finally {
+
+        if (impressaoConcluida) {
+
+            setTimeout(() => {
+
+                impressaoEmAndamento = false;
+
+            }, TEMPO_TRAVA_IMPRESSAO);
+
+        } else {
+
+            impressaoEmAndamento = false;
+
+        }
+
+    }
+
+}
