@@ -17,6 +17,10 @@ import {
     runTransaction
 } from "./firebase.js";
 
+import {
+    imprimirComprovanteFuncionario
+} from "./impressao-funcionarios.js";
+
 // =====================================================
 // SISTEMA DE FUNCIONÁRIOS
 // =====================================================
@@ -1330,15 +1334,74 @@ async function registrarConsumoCrediario() {
             }
         );
 
-        // CONFIRMAÇÃO
+       
 
-        localStorage.removeItem(
-            "consumoFuncionarioPendente"
+// CONFIRMAÇÃO
+
+if (registradoAgora) {
+
+    // Guardar comprovante para permitir nova tentativa
+    // sem registrar o consumo novamente.
+
+    localStorage.setItem(
+        "comprovanteFuncionarioPendente",
+        JSON.stringify({
+            id: pendente.id,
+            dados: pendente.dados
+        })
+    );
+
+}
+
+localStorage.removeItem(
+    "consumoFuncionarioPendente"
+);
+
+consumoPendenteId = null;
+
+// IMPRIMIR COMPROVANTE
+
+if (registradoAgora) {
+
+    try {
+
+        await imprimirComprovanteFuncionario(
+            pendente.dados
         );
 
-        consumoPendenteId = null;
+        localStorage.removeItem(
+            "comprovanteFuncionarioPendente"
+        );
 
-        // Limpar carrinho somente se era o lançamento atual
+        alert(
+            "Consumo registrado e comprovante enviado para impressão!"
+        );
+
+    } catch (erroImpressao) {
+
+        console.error(
+            "Consumo registrado, mas houve erro na impressão:",
+            erroImpressao
+        );
+
+        alert(
+            "Consumo registrado, mas não foi possível imprimir. O comprovante ficou guardado para uma nova tentativa."
+        );
+
+    }
+
+} else {
+
+    alert(
+        "Este consumo já estava registrado. Nenhum lançamento duplicado foi criado."
+    );
+
+}
+
+
+
+// Limpar carrinho somente se era o lançamento atual
+
 
         if (pendente.dados.funcionarioId === campoFuncionario.value) {
 
@@ -1352,17 +1415,7 @@ async function registrarConsumoCrediario() {
 
         }
 
-        if (registradoAgora) {
-
-            alert("Consumo registrado com sucesso!");
-
-        } else {
-
-            alert(
-                "Este consumo já estava registrado. Nenhum lançamento duplicado foi criado."
-            );
-
-        }
+       
 
     } catch (erro) {
 
