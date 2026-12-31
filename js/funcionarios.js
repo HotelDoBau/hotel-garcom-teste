@@ -147,3 +147,150 @@ botoesMenu.forEach(botao => {
 // =====================================================
 
 abrirAba("funcionarios");
+
+
+// =====================================================
+// CADASTRO DE FUNCIONÁRIOS
+// =====================================================
+
+const campoNomeFuncionario =
+    document.getElementById("nomeFuncionario");
+
+const botaoCadastrarFuncionario =
+    document.getElementById("btnCadastrarFuncionario");
+
+const listaFuncionarios =
+    document.getElementById("listaFuncionarios");
+
+
+// =====================================================
+// CADASTRAR FUNCIONÁRIO
+// =====================================================
+
+async function cadastrarFuncionario() {
+
+    const nome =
+        campoNomeFuncionario.value.trim();
+
+    if (!nome) {
+
+        alert("Digite o nome completo do funcionário.");
+
+        return;
+
+    }
+
+    try {
+
+        botaoCadastrarFuncionario.disabled = true;
+
+        await addDoc(
+            collection(db, "funcionarios"),
+            {
+                nome: nome,
+                criadoEm: serverTimestamp()
+            }
+        );
+
+        campoNomeFuncionario.value = "";
+
+        alert("Funcionário cadastrado com sucesso!");
+
+        await listarFuncionarios();
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao cadastrar funcionário:",
+            erro
+        );
+
+        alert("Não foi possível cadastrar o funcionário.");
+
+    } finally {
+
+        botaoCadastrarFuncionario.disabled = false;
+
+    }
+
+}
+
+
+// =====================================================
+// LISTAR FUNCIONÁRIOS
+// =====================================================
+
+async function listarFuncionarios() {
+
+    try {
+
+        const resultado = await getDocs(
+            query(
+                collection(db, "funcionarios"),
+                orderBy("nome")
+            )
+        );
+
+        listaFuncionarios.innerHTML = "";
+
+        if (resultado.empty) {
+
+            listaFuncionarios.innerHTML = `
+                <p>Nenhum funcionário cadastrado.</p>
+            `;
+
+            return;
+
+        }
+
+        resultado.forEach(documento => {
+
+            const funcionario = documento.data();
+
+            const item = document.createElement("div");
+
+            item.style.cssText = `
+                padding:15px;
+                border:1px solid #e5e9ef;
+                border-radius:9px;
+                margin-bottom:10px;
+                font-size:14px;
+            `;
+
+            item.textContent = funcionario.nome;
+
+            listaFuncionarios.appendChild(item);
+
+        });
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao listar funcionários:",
+            erro
+        );
+
+        listaFuncionarios.innerHTML = `
+            <p>Erro ao carregar funcionários.</p>
+        `;
+
+    }
+
+}
+
+
+// =====================================================
+// EVENTO DO BOTÃO
+// =====================================================
+
+botaoCadastrarFuncionario.addEventListener(
+    "click",
+    cadastrarFuncionario
+);
+
+
+// =====================================================
+// CARREGAR LISTA INICIAL
+// =====================================================
+
+listarFuncionarios();
