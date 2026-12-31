@@ -13,7 +13,8 @@ import {
     query,
     orderBy,
     serverTimestamp,
-    onSnapshot
+    onSnapshot,
+    runTransaction
 } from "./firebase.js";
 
 // =====================================================
@@ -397,39 +398,54 @@ function abrirAba(nomeAba) {
 
         areaPrincipal.innerHTML = aba.conteudo;
 
-        if (nomeAba === "crediario") {
+     
+if (nomeAba === "crediario") {
 
-            carregarFuncionariosCrediario();
-            carregarProdutosCrediario();
+    carregarFuncionariosCrediario();
+    carregarProdutosCrediario();
 
-            const campoPesquisa = document.getElementById(
-                "pesquisaProdutoCrediario"
-            );
+    const campoPesquisa = document.getElementById(
+        "pesquisaProdutoCrediario"
+    );
 
-            if (campoPesquisa) {
+    if (campoPesquisa) {
 
-                campoPesquisa.addEventListener("input", () => {
-                    exibirProdutosCrediario(campoPesquisa.value);
-                });
-
-            }
-
-            const botaoAdicionarProduto = document.getElementById(
-                "btnAdicionarProdutoCrediario"
-            );
-
-            if (botaoAdicionarProduto) {
-
-                botaoAdicionarProduto.addEventListener(
-                    "click",
-                    adicionarProdutoCarrinhoCrediario
-                );
-
-            }
-
-        }
+        campoPesquisa.addEventListener("input", () => {
+            exibirProdutosCrediario(campoPesquisa.value);
+        });
 
     }
+
+    const botaoAdicionarProduto = document.getElementById(
+        "btnAdicionarProdutoCrediario"
+    );
+
+    if (botaoAdicionarProduto) {
+
+        botaoAdicionarProduto.addEventListener(
+            "click",
+            adicionarProdutoCarrinhoCrediario
+        );
+
+    }
+
+    // CONECTAR BOTÃO DE REGISTRAR CONSUMO
+
+    const botaoRegistrarConsumo = document.getElementById(
+        "btnRegistrarConsumo"
+    );
+
+    if (botaoRegistrarConsumo) {
+
+        botaoRegistrarConsumo.addEventListener(
+            "click",
+            registrarConsumoCrediario
+        );
+
+    }
+
+}
+
 
     // ATUALIZAR BOTÕES LATERAIS
     botoesMenu.forEach(botao => {
@@ -763,6 +779,11 @@ let produtosDisponiveisCrediario = [];
 
 let carrinhoCrediario = [];
 
+let registroConsumoEmAndamento = false;
+
+// Identificador do lançamento pendente
+let consumoPendenteId = null;
+
 function carregarProdutosCrediario() {
 
     if (cancelarObservacaoProdutos) {
@@ -943,6 +964,15 @@ function exibirProdutosCrediario(termo = "") {
 
 function adicionarProdutoCarrinhoCrediario() {
 
+        if (
+        localStorage.getItem("consumoFuncionarioPendente")
+    ) {
+        alert(
+            "Existe um consumo pendente de confirmação. Registre novamente esse consumo antes de iniciar outro."
+        );
+        return;
+    }
+
     const produto = window.produtoSelecionadoCrediario;
 
     const campoQuantidade = document.getElementById(
@@ -1104,5 +1134,252 @@ function atualizarCarrinhoCrediario() {
             currency: "BRL"
         }
     );
+
+}
+
+
+async function registrarConsumoCrediario() {
+
+    const botao = document.getElementById(
+        "btnRegistrarConsumo"
+    );
+
+    const campoFuncionario = document.getElementById(
+        "funcionarioConsumo"
+    );
+
+    if (registroConsumoEmAndamento) return;
+
+    const usuarioFirebase = auth.currentUser;
+
+    const sessao = JSON.parse(
+        localStorage.getItem("usuarioLogado") || "null"
+    );
+
+    if (
+        !usuarioFirebase ||
+        !sessao ||
+        sessao.tipo !== "administrador" ||
+        sessao.uid !== usuarioFirebase.uid
+    ) {
+        alert("Sessão de administrador inválida.");
+        return;
+    }
+
+    registroConsumoEmAndamento = true;
+    botao.disabled = true;
+    botao.textContent = "Registrando...";
+
+    try {
+
+        // Conferir administrador
+
+        const adminSnap = await getDoc(
+            doc(db, "administradores", usuarioFirebase.uid)
+        );
+
+        if (
+            !adminSnap.exists() ||
+            adminSnap.data().ativo !== true
+        ) {
+            throw new Error("Administrador não autorizado.");
+        }
+
+        let pendente = null;
+
+        const salvo = localStorage.getItem(
+            "consumoFuncionarioPendente"
+        );
+
+        // RECUPERAR LANÇAMENTO ANTERIOR
+
+        if (salvo) {
+
+            pendente = JSON.parse(salvo);
+
+            if (!pendente.id || !pendente.dados) {
+                throw new Error(
+                    "Dados do lançamento pendente inválidos."
+                );
+            }
+
+            consumoPendenteId = pendente.id;
+
+        } else {
+
+            // VALIDAR NOVO CONSUMO
+
+            const funcionarioId = campoFuncionario.value;
+
+            if (!funcionarioId) {
+                throw new Error("Selecione um funcionário.");
+            }
+
+            if (carrinhoCrediario.length === 0) {
+                throw new Error(
+                    "Adicione pelo menos um produto ao consumo."
+                );
+            }
+
+            const funcionarioSnap = await getDoc(
+                doc(db, "funcionarios", funcionarioId)
+            );
+
+            if (!funcionarioSnap.exists()) {
+                throw new Error("Funcionário não encontrado.");
+            }
+
+            const funcionario = funcionarioSnap.data();
+
+            const produtos = carrinhoCrediario.map(item => {
+
+                const preco = Number(item.preco);
+                const quantidade = Number(item.quantidade);
+
+                if (
+                    !Number.isFinite(preco) ||
+                    preco < 0 ||
+                    !Number.isInteger(quantidade) ||
+                    quantidade <= 0
+                ) {
+                    throw new Error(
+                        "Existe um produto com valor ou quantidade inválida."
+                    );
+                }
+
+                const precoCentavos = Math.round(preco * 100);
+
+                return {
+                    produtoId: item.id,
+                    nome: item.nome,
+                    precoUnitario: precoCentavos / 100,
+                    quantidade,
+                    subtotal:
+                        (precoCentavos * quantidade) / 100
+                };
+
+            });
+
+            const totalCentavos = produtos.reduce(
+                (soma, item) =>
+                    soma + Math.round(item.subtotal * 100),
+                0
+            );
+
+            const consumoRef = doc(
+                collection(db, "consumos_funcionarios")
+            );
+
+            consumoPendenteId = consumoRef.id;
+
+            pendente = {
+                id: consumoPendenteId,
+
+                dados: {
+                    funcionarioId,
+                    funcionarioNome: funcionario.nome,
+                    produtos,
+                    total: totalCentavos / 100,
+                    dataHoraLocal: new Date().toLocaleString("pt-BR"),
+                    administradorUid: usuarioFirebase.uid,
+                    administradorNome:
+                        adminSnap.data().nome ||
+                        sessao.nome ||
+                        "Administrador"
+                }
+            };
+
+            // SALVAR ANTES DE ENVIAR AO FIRESTORE
+
+            localStorage.setItem(
+                "consumoFuncionarioPendente",
+                JSON.stringify(pendente)
+            );
+
+        }
+
+        // REGISTRO COM PROTEÇÃO CONTRA DUPLICIDADE
+
+        const consumoRef = doc(
+            db,
+            "consumos_funcionarios",
+            pendente.id
+        );
+
+        const registradoAgora = await runTransaction(
+            db,
+            async transaction => {
+
+                const consumoSnap = await transaction.get(
+                    consumoRef
+                );
+
+                if (consumoSnap.exists()) {
+                    return false;
+                }
+
+                transaction.set(consumoRef, {
+                    ...pendente.dados,
+                    criadoEm: serverTimestamp()
+                });
+
+                return true;
+
+            }
+        );
+
+        // CONFIRMAÇÃO
+
+        localStorage.removeItem(
+            "consumoFuncionarioPendente"
+        );
+
+        consumoPendenteId = null;
+
+        // Limpar carrinho somente se era o lançamento atual
+
+        if (pendente.dados.funcionarioId === campoFuncionario.value) {
+
+            carrinhoCrediario = [];
+
+            atualizarCarrinhoCrediario();
+
+            campoFuncionario.value = "";
+
+            window.produtoSelecionadoCrediario = null;
+
+        }
+
+        if (registradoAgora) {
+
+            alert("Consumo registrado com sucesso!");
+
+        } else {
+
+            alert(
+                "Este consumo já estava registrado. Nenhum lançamento duplicado foi criado."
+            );
+
+        }
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao registrar consumo:",
+            erro
+        );
+
+        alert(
+            "Não foi possível confirmar o lançamento. Os dados pendentes foram preservados para uma nova tentativa."
+        );
+
+    } finally {
+
+        registroConsumoEmAndamento = false;
+
+        botao.disabled = false;
+        botao.textContent = "Registrar consumo";
+
+    }
 
 }
