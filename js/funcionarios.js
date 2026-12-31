@@ -1,4 +1,3 @@
-
 import {
     db,
     collection,
@@ -13,7 +12,6 @@ import {
     orderBy,
     serverTimestamp
 } from "./firebase.js";
-
 
 // =====================================================
 // SISTEMA DE FUNCIONÁRIOS
