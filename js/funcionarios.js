@@ -596,6 +596,8 @@ function carregarProdutosCrediario() {
 
            produtosDisponiveisCrediario = produtos;
 
+exibirProdutosCrediario();
+
 console.log(
     "Produtos disponíveis no crediário:",
     produtosDisponiveisCrediario
