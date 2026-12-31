@@ -97,74 +97,178 @@ const abas = {
             </div>
 
             <div>
-    <h3 style="margin-bottom:8px;">
-        Produtos do cardápio
+  <!-- PESQUISA DE PRODUTOS -->
+
+<div>
+
+    <h3 style="margin-bottom:10px;">
+        Adicionar produtos
     </h3>
 
-    <p style="
-        color:#718096;
-        font-size:13px;
-        margin-bottom:15px;
-    ">
-        Selecione os produtos e informe as quantidades.
-    </p>
+    <input
+        type="text"
+        id="pesquisaProdutoCrediario"
+        placeholder="Digite o nome do produto..."
+        autocomplete="off"
+        style="
+            width:100%;
+            padding:13px;
+            border:1px solid #dce1e8;
+            border-radius:9px;
+            font-family:inherit;
+            font-size:14px;
+            box-sizing:border-box;
+        "
+    >
 
     <div
-        id="listaProdutosCrediario"
+        id="resultadosPesquisaProdutos"
+        style="
+            display:none;
+            border:1px solid #e5e9ef;
+            border-radius:9px;
+            margin-top:5px;
+            overflow:hidden;
+        "
+    ></div>
+
+</div>
+
+
+<!-- PRODUTO SELECIONADO -->
+
+<div
+    id="produtoSelecionadoCrediario"
+    style="
+        display:none;
+        padding:15px;
+        background:#f5f7fa;
+        border-radius:9px;
+        margin-top:5px;
+    "
+>
+
+    <div
+        style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+        "
+    >
+
+        <div style="flex:1;">
+
+            <strong id="nomeProdutoSelecionado"></strong>
+
+            <p
+                id="precoProdutoSelecionado"
+                style="
+                    color:#4778bb;
+                    font-weight:600;
+                    margin:5px 0 0;
+                "
+            ></p>
+
+        </div>
+
+        <div style="width:85px;">
+
+            <label for="quantidadeProdutoCrediario">
+                Quantidade
+            </label>
+
+            <input
+                type="number"
+                id="quantidadeProdutoCrediario"
+                value="1"
+                min="1"
+                step="1"
+                style="
+                    width:100%;
+                    padding:10px;
+                    border:1px solid #dce1e8;
+                    border-radius:8px;
+                    box-sizing:border-box;
+                    margin-top:5px;
+                "
+            >
+
+        </div>
+
+    </div>
+
+    <button
+        type="button"
+        id="btnAdicionarProdutoCrediario"
+        style="
+            width:100%;
+            padding:12px;
+            margin-top:15px;
+            background:#26364a;
+            color:white;
+            border:none;
+            border-radius:8px;
+            font-family:inherit;
+            font-weight:600;
+            cursor:pointer;
+        "
+    >
+        Adicionar ao consumo
+    </button>
+
+</div>
+
+
+<!-- CARRINHO -->
+
+<div style="margin-top:15px;">
+
+    <h3>Produtos adicionados</h3>
+
+    <div
+        id="carrinhoCrediario"
         style="
             display:flex;
             flex-direction:column;
             gap:10px;
+            margin-top:12px;
         "
     >
-        <p>Carregando produtos...</p>
+        <p style="color:#718096;">
+            Nenhum produto adicionado.
+        </p>
     </div>
+
 </div>
 
-            <div>
-                <label for="descricaoConsumo">
-                    Descrição do consumo
-                </label>
 
-                <input
-                    type="text"
-                    id="descricaoConsumo"
-                    placeholder="Ex.: Almoço, bebida, produto..."
-                    style="
-                        width:100%;
-                        padding:13px;
-                        border:1px solid #dce1e8;
-                        border-radius:9px;
-                        font-family:inherit;
-                        font-size:14px;
-                        margin-top:7px;
-                    "
-                >
-            </div>
+<!-- TOTAL -->
 
-            <div>
-                <label for="valorConsumo">
-                    Valor (R$)
-                </label>
+<div
+    style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        padding:18px;
+        margin-top:15px;
+        background:#f5f7fa;
+        border-radius:9px;
+    "
+>
 
-                <input
-                    type="number"
-                    id="valorConsumo"
-                    placeholder="0,00"
-                    min="0.01"
-                    step="0.01"
-                    style="
-                        width:100%;
-                        padding:13px;
-                        border:1px solid #dce1e8;
-                        border-radius:9px;
-                        font-family:inherit;
-                        font-size:14px;
-                        margin-top:7px;
-                    "
-                >
-            </div>
+    <strong>Total do consumo</strong>
 
+    <strong
+        id="totalConsumoCrediario"
+        style="
+            font-size:22px;
+            color:#4778bb;
+        "
+    >
+        R$ 0,00
+    </strong>
+
+</div>
             <button
                 id="btnRegistrarConsumo"
                 type="button"
