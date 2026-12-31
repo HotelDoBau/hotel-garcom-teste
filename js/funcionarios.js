@@ -213,25 +213,18 @@ botoesMenu.forEach(botao => {
 abrirAba("funcionarios");
 
 
+
 // =====================================================
 // CADASTRO DE FUNCIONÁRIOS
 // =====================================================
 
-const campoNomeFuncionario =
-    document.getElementById("nomeFuncionario");
-
-const botaoCadastrarFuncionario =
-    document.getElementById("btnCadastrarFuncionario");
-
-const listaFuncionarios =
-    document.getElementById("listaFuncionarios");
-
-
-// =====================================================
-// CADASTRAR FUNCIONÁRIO
-// =====================================================
-
 async function cadastrarFuncionario() {
+
+    const campoNomeFuncionario =
+        document.getElementById("nomeFuncionario");
+
+    const botaoCadastrarFuncionario =
+        document.getElementById("btnCadastrarFuncionario");
 
     const nome =
         campoNomeFuncionario.value.trim();
@@ -285,6 +278,13 @@ async function cadastrarFuncionario() {
 // =====================================================
 
 async function listarFuncionarios() {
+
+    const listaFuncionarios =
+        document.getElementById("listaFuncionarios");
+
+    if (!listaFuncionarios) {
+        return;
+    }
 
     try {
 
@@ -344,17 +344,24 @@ async function listarFuncionarios() {
 
 
 // =====================================================
-// EVENTO DO BOTÃO
+// CONECTAR CADASTRO À TELA
 // =====================================================
 
-botaoCadastrarFuncionario.addEventListener(
-    "click",
-    cadastrarFuncionario
-);
+function conectarCadastroFuncionarios() {
 
+    const botao =
+        document.getElementById("btnCadastrarFuncionario");
 
-// =====================================================
-// CARREGAR LISTA INICIAL
-// =====================================================
+    if (!botao) {
+        return;
+    }
 
-listarFuncionarios();
+    botao.addEventListener(
+        "click",
+        cadastrarFuncionario
+    );
+
+    listarFuncionarios();
+
+}
+
