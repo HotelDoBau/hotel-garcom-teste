@@ -316,6 +316,7 @@ const abas = {
 
 
 
+
 function abrirAba(nomeAba) {
 
     const aba = abas[nomeAba];
@@ -324,11 +325,8 @@ function abrirAba(nomeAba) {
         return;
     }
 
-    tituloPrincipal.textContent =
-        aba.titulo;
-
-    subtituloPrincipal.textContent =
-        aba.subtitulo;
+    tituloPrincipal.textContent = aba.titulo;
+    subtituloPrincipal.textContent = aba.subtitulo;
 
     if (nomeAba === "funcionarios") {
 
@@ -393,53 +391,45 @@ function abrirAba(nomeAba) {
 
         conectarCadastroFuncionarios();
 
-   } else {
+    } else {
 
-    areaPrincipal.innerHTML =
-        aba.conteudo;
+        areaPrincipal.innerHTML = aba.conteudo;
 
-  if (nomeAba === "crediario") {
+        if (nomeAba === "crediario") {
 
-    carregarFuncionariosCrediario();
+            carregarFuncionariosCrediario();
+            carregarProdutosCrediario();
 
-    carregarProdutosCrediario();
+            const campoPesquisa = document.getElementById(
+                "pesquisaProdutoCrediario"
+            );
 
-    const campoPesquisa = document.getElementById(
-        "pesquisaProdutoCrediario"
-    );
-if (nomeAba === "crediario") {
+            if (campoPesquisa) {
 
-    carregarFuncionariosCrediario();
+                campoPesquisa.addEventListener("input", () => {
+                    exibirProdutosCrediario(campoPesquisa.value);
+                });
 
-    carregarProdutosCrediario();
+            }
 
-    const campoPesquisa = document.getElementById(
-        "pesquisaProdutoCrediario"
-    );
+            const botaoAdicionarProduto = document.getElementById(
+                "btnAdicionarProdutoCrediario"
+            );
 
-    if (campoPesquisa) {
+            if (botaoAdicionarProduto) {
 
-        campoPesquisa.addEventListener("input", () => {
-            exibirProdutosCrediario(campoPesquisa.value);
-        });
+                botaoAdicionarProduto.addEventListener(
+                    "click",
+                    adicionarProdutoCarrinhoCrediario
+                );
 
-    }
+            }
 
-    const botaoAdicionarProduto = document.getElementById(
-        "btnAdicionarProdutoCrediario"
-    );
-
-    if (botaoAdicionarProduto) {
-
-        botaoAdicionarProduto.addEventListener(
-            "click",
-            adicionarProdutoCarrinhoCrediario
-        );
+        }
 
     }
 
-}
-
+    // ATUALIZAR BOTÕES LATERAIS
     botoesMenu.forEach(botao => {
 
         botao.classList.toggle(
@@ -450,8 +440,6 @@ if (nomeAba === "crediario") {
     });
 
 }
-    }
-
 
 // =====================================================
 // EVENTOS DO MENU
