@@ -264,12 +264,20 @@ function abrirAba(nomeAba) {
 
         conectarCadastroFuncionarios();
 
-    } else {
+   } else {
 
-        areaPrincipal.innerHTML =
-            aba.conteudo;
+    areaPrincipal.innerHTML =
+        aba.conteudo;
+
+    if (nomeAba === "crediario") {
+
+        carregarFuncionariosCrediario();
+
+        carregarProdutosCrediario();
 
     }
+
+}
 
     botoesMenu.forEach(botao => {
 
