@@ -1,5 +1,7 @@
 import {
     db,
+    auth,
+    onAuthStateChanged,
     collection,
     doc,
     getDoc,
@@ -441,26 +443,89 @@ function abrirAba(nomeAba) {
 
 }
 
-// =====================================================
-// EVENTOS DO MENU
-// =====================================================
+
+ // =====================================================
+ // VERIFICAR ACESSO DO ADMINISTRADOR
+ // =====================================================
 
 botoesMenu.forEach(botao => {
+    botao.disabled = true;
+});
 
-    botao.addEventListener("click", () => {
+areaPrincipal.innerHTML = `
+    <p>Verificando acesso do administrador...</p>
+`;
 
-        abrirAba(botao.dataset.aba);
+onAuthStateChanged(auth, async usuarioFirebase => {
 
-    });
+    if (!usuarioFirebase) {
+
+        window.location.replace("./login.html");
+        return;
+
+    }
+
+    try {
+
+        const adminRef = doc(
+            db,
+            "administradores",
+            usuarioFirebase.uid
+        );
+
+        const adminSnap = await getDoc(adminRef);
+
+        const sessao = JSON.parse(
+            localStorage.getItem("usuarioLogado") || "null"
+        );
+
+        if (
+            !adminSnap.exists() ||
+            adminSnap.data().ativo !== true ||
+            !sessao ||
+            sessao.tipo !== "administrador" ||
+            sessao.uid !== usuarioFirebase.uid
+        ) {
+
+            localStorage.removeItem("usuarioLogado");
+
+            window.location.replace("./login.html");
+            return;
+
+        }
+
+        console.log(
+            "Acesso autorizado:",
+            adminSnap.data().nome
+        );
+
+        botoesMenu.forEach(botao => {
+
+            botao.disabled = false;
+
+            botao.addEventListener("click", () => {
+                abrirAba(botao.dataset.aba);
+            });
+
+        });
+
+        abrirAba("funcionarios");
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao verificar administrador:",
+            erro
+        );
+
+        areaPrincipal.innerHTML = `
+            <p>Não foi possível verificar o acesso.</p>
+        `;
+
+    }
 
 });
 
-
-// =====================================================
-// ABA INICIAL
-// =====================================================
-
-abrirAba("funcionarios");
 
 
 
