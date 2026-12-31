@@ -530,6 +530,7 @@ async function carregarFuncionariosCrediario() {
 // =====================================================
 
 let cancelarObservacaoProdutos = null;
+let produtosDisponiveisCrediario = [];
 
 function carregarProdutosCrediario() {
 
@@ -560,11 +561,12 @@ function carregarProdutosCrediario() {
 
             });
 
-            console.log(
-                "Produtos disponíveis no crediário:",
-                produtos
-            );
+           produtosDisponiveisCrediario = produtos;
 
+console.log(
+    "Produtos disponíveis no crediário:",
+    produtosDisponiveisCrediario
+);
         },
 
         erro => {
