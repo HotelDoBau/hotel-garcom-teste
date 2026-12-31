@@ -525,3 +525,56 @@ async function carregarFuncionariosCrediario() {
     }
 
 }
+// =====================================================
+// CARREGAR PRODUTOS DO CARDÁPIO EM TEMPO REAL
+// =====================================================
+
+let cancelarObservacaoProdutos = null;
+
+function carregarProdutosCrediario() {
+
+    if (cancelarObservacaoProdutos) {
+        cancelarObservacaoProdutos();
+        cancelarObservacaoProdutos = null;
+    }
+
+    cancelarObservacaoProdutos = onSnapshot(
+        collection(db, "produtos"),
+
+        resultado => {
+
+            const produtos = [];
+
+            resultado.forEach(documento => {
+
+                const dados = documento.data();
+
+                produtos.push({
+                    id: documento.id,
+                    nome: dados.nome || "",
+                    categoria: dados.categoria || "Outros",
+                    descricao: dados.descricao || "",
+                    preco: Number(dados.preco) || 0,
+                    foto: dados.foto || ""
+                });
+
+            });
+
+            console.log(
+                "Produtos disponíveis no crediário:",
+                produtos
+            );
+
+        },
+
+        erro => {
+
+            console.error(
+                "Erro ao acompanhar produtos do cardápio:",
+                erro
+            );
+
+        }
+    );
+
+}
