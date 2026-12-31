@@ -458,3 +458,71 @@ function conectarCadastroFuncionarios() {
 
 }
 
+// =====================================================
+// CARREGAR FUNCIONÁRIOS NO CREDIÁRIO
+// =====================================================
+
+async function carregarFuncionariosCrediario() {
+
+    const campoFuncionario =
+        document.getElementById("funcionarioConsumo");
+
+    if (!campoFuncionario) {
+        return;
+    }
+
+    try {
+
+        const resultado = await getDocs(
+            query(
+                collection(db, "funcionarios"),
+                orderBy("nome")
+            )
+        );
+
+        campoFuncionario.innerHTML = `
+            <option value="">
+                Selecione um funcionário
+            </option>
+        `;
+
+        resultado.forEach(documento => {
+
+            const funcionario = documento.data();
+
+            const opcao = document.createElement("option");
+
+            opcao.value = documento.id;
+
+            opcao.textContent = funcionario.nome;
+
+            campoFuncionario.appendChild(opcao);
+
+        });
+
+        if (resultado.empty) {
+
+            campoFuncionario.innerHTML = `
+                <option value="">
+                    Nenhum funcionário cadastrado
+                </option>
+            `;
+
+        }
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao carregar funcionários no crediário:",
+            erro
+        );
+
+        campoFuncionario.innerHTML = `
+            <option value="">
+                Erro ao carregar funcionários
+            </option>
+        `;
+
+    }
+
+}
