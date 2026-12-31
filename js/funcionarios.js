@@ -59,15 +59,108 @@ const abas = {
     },
 
     crediario: {
-        titulo: "Crediário",
-        subtitulo: "Controle de compras e consumos dos funcionários.",
-        conteudo: `
-            <h2>Crediário</h2>
-            <p>
-                Aqui serão registrados os consumos dos funcionários.
-            </p>
-        `
-    },
+    titulo: "Crediário",
+    subtitulo: "Registro de compras e consumos dos funcionários.",
+    conteudo: `
+        <h2>Registrar consumo</h2>
+
+        <p>
+            Registre uma compra ou consumo realizado pelo funcionário.
+        </p>
+
+        <div style="
+            display:flex;
+            flex-direction:column;
+            gap:18px;
+            max-width:550px;
+            margin-top:25px;
+        ">
+
+            <div>
+                <label for="funcionarioConsumo">
+                    Funcionário
+                </label>
+
+                <select
+                    id="funcionarioConsumo"
+                    style="
+                        width:100%;
+                        padding:13px;
+                        border:1px solid #dce1e8;
+                        border-radius:9px;
+                        font-family:inherit;
+                        font-size:14px;
+                        margin-top:7px;
+                    "
+                >
+                    <option value="">Carregando funcionários...</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="descricaoConsumo">
+                    Descrição do consumo
+                </label>
+
+                <input
+                    type="text"
+                    id="descricaoConsumo"
+                    placeholder="Ex.: Almoço, bebida, produto..."
+                    style="
+                        width:100%;
+                        padding:13px;
+                        border:1px solid #dce1e8;
+                        border-radius:9px;
+                        font-family:inherit;
+                        font-size:14px;
+                        margin-top:7px;
+                    "
+                >
+            </div>
+
+            <div>
+                <label for="valorConsumo">
+                    Valor (R$)
+                </label>
+
+                <input
+                    type="number"
+                    id="valorConsumo"
+                    placeholder="0,00"
+                    min="0.01"
+                    step="0.01"
+                    style="
+                        width:100%;
+                        padding:13px;
+                        border:1px solid #dce1e8;
+                        border-radius:9px;
+                        font-family:inherit;
+                        font-size:14px;
+                        margin-top:7px;
+                    "
+                >
+            </div>
+
+            <button
+                id="btnRegistrarConsumo"
+                type="button"
+                style="
+                    background:#26364a;
+                    color:white;
+                    border:none;
+                    border-radius:9px;
+                    padding:14px 22px;
+                    font-family:inherit;
+                    font-weight:600;
+                    cursor:pointer;
+                "
+            >
+                Registrar consumo
+            </button>
+
+        </div>
+    `
+},
 
     historico: {
         titulo: "Histórico",
