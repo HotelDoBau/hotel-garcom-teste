@@ -94,9 +94,6 @@ const abas = {
 };
 
 
-// =====================================================
-// ABRIR ABA
-// =====================================================
 
 function abrirAba(nomeAba) {
 
@@ -112,8 +109,75 @@ function abrirAba(nomeAba) {
     subtituloPrincipal.textContent =
         aba.subtitulo;
 
-    areaPrincipal.innerHTML =
-        aba.conteudo;
+    if (nomeAba === "funcionarios") {
+
+        areaPrincipal.innerHTML = `
+            <h2>Cadastrar funcionário</h2>
+
+            <p>
+                Cadastre os funcionários que utilizarão o crediário interno.
+            </p>
+
+            <div style="
+                display:flex;
+                gap:12px;
+                margin-top:25px;
+                flex-wrap:wrap;
+            ">
+
+                <input
+                    type="text"
+                    id="nomeFuncionario"
+                    placeholder="Digite o nome completo do funcionário"
+                    style="
+                        flex:1;
+                        min-width:220px;
+                        padding:13px;
+                        border:1px solid #dce1e8;
+                        border-radius:9px;
+                        font-family:inherit;
+                        font-size:14px;
+                    "
+                >
+
+                <button
+                    id="btnCadastrarFuncionario"
+                    type="button"
+                    style="
+                        background:#26364a;
+                        color:white;
+                        border:none;
+                        border-radius:9px;
+                        padding:13px 22px;
+                        font-family:inherit;
+                        font-weight:600;
+                        cursor:pointer;
+                    "
+                >
+                    Cadastrar
+                </button>
+
+            </div>
+
+            <div style="margin-top:35px;">
+
+                <h2>Funcionários cadastrados</h2>
+
+                <div id="listaFuncionarios" style="margin-top:15px;">
+                    <p>Carregando funcionários...</p>
+                </div>
+
+            </div>
+        `;
+
+        conectarCadastroFuncionarios();
+
+    } else {
+
+        areaPrincipal.innerHTML =
+            aba.conteudo;
+
+    }
 
     botoesMenu.forEach(botao => {
 
