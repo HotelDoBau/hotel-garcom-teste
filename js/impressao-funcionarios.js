@@ -313,19 +313,56 @@ function escaparHTML(texto) {
 // MONTAR COMPROVANTE DO CREDIÁRIO
 // =====================================================
 
+
 function montarComprovanteFuncionario(dados) {
 
     const nomeFuncionario =
-        escaparHTML(dados.nomeFuncionario);
-
-    const descricao =
-        escaparHTML(dados.descricao || "Consumo");
-
-    const valor =
-        formatarValor(dados.valor);
+        escaparHTML(dados.funcionarioNome || dados.nomeFuncionario);
 
     const dataHora =
-        escaparHTML(dados.dataHora);
+        escaparHTML(dados.dataHoraLocal || dados.dataHora);
+
+    const produtos = Array.isArray(dados.produtos)
+        ? dados.produtos
+        : [];
+
+    const listaProdutos = produtos.map(produto => {
+
+        const nome = escaparHTML(produto.nome);
+
+        const quantidade = Number(produto.quantidade || 0);
+
+        const precoUnitario = formatarValor(
+            produto.precoUnitario
+        );
+
+        const subtotal = formatarValor(
+            produto.subtotal
+        );
+
+        return `
+            <div style="margin-bottom:12px;">
+
+                <strong>${nome}</strong>
+
+                <div style="
+                    display:flex;
+                    justify-content:space-between;
+                    margin-top:3px;
+                ">
+                    <span>
+                        ${quantidade} x R$ ${precoUnitario}
+                    </span>
+
+                    <strong>R$ ${subtotal}</strong>
+                </div>
+
+            </div>
+        `;
+
+    }).join("");
+
+    const total = formatarValor(dados.total);
 
     return `
 
@@ -373,10 +410,10 @@ function montarComprovanteFuncionario(dados) {
                 margin:10px 0;
             "></div>
 
-            <div style="margin-bottom:8px;">
-                <strong>DESCRIÇÃO:</strong>
-                <br>
-                ${descricao}
+            <strong>PRODUTOS:</strong>
+
+            <div style="margin-top:10px;">
+                ${listaProdutos}
             </div>
 
             <div style="
@@ -390,8 +427,8 @@ function montarComprovanteFuncionario(dados) {
                 font-size:17px;
                 font-weight:bold;
             ">
-                <span>VALOR</span>
-                <span>R$ ${valor}</span>
+                <span>TOTAL</span>
+                <span>R$ ${total}</span>
             </div>
 
             <div style="
@@ -409,6 +446,7 @@ function montarComprovanteFuncionario(dados) {
     `;
 
 }
+
 // =====================================================
 // IMPRIMIR COMPROVANTE DO FUNCIONÁRIO
 // =====================================================
