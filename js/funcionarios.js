@@ -97,6 +97,31 @@ const abas = {
             </div>
 
             <div>
+    <h3 style="margin-bottom:8px;">
+        Produtos do cardápio
+    </h3>
+
+    <p style="
+        color:#718096;
+        font-size:13px;
+        margin-bottom:15px;
+    ">
+        Selecione os produtos e informe as quantidades.
+    </p>
+
+    <div
+        id="listaProdutosCrediario"
+        style="
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+        "
+    >
+        <p>Carregando produtos...</p>
+    </div>
+</div>
+
+            <div>
                 <label for="descricaoConsumo">
                     Descrição do consumo
                 </label>
@@ -586,5 +611,123 @@ console.log(
 
         }
     );
+
+}
+
+// =====================================================
+// EXIBIR PRODUTOS NO CREDIÁRIO
+// =====================================================
+
+function exibirProdutosCrediario() {
+
+    const lista =
+        document.getElementById("listaProdutosCrediario");
+
+    if (!lista) {
+        return;
+    }
+
+    lista.innerHTML = "";
+
+    if (produtosDisponiveisCrediario.length === 0) {
+
+        lista.innerHTML = `
+            <p style="color:#718096;">
+                Nenhum produto cadastrado no cardápio.
+            </p>
+        `;
+
+        return;
+    }
+
+    const categorias = {};
+
+    produtosDisponiveisCrediario.forEach(produto => {
+
+        if (!categorias[produto.categoria]) {
+            categorias[produto.categoria] = [];
+        }
+
+        categorias[produto.categoria].push(produto);
+
+    });
+
+    Object.keys(categorias).sort().forEach(categoria => {
+
+        const titulo = document.createElement("h4");
+
+        titulo.textContent = categoria;
+
+        titulo.style.cssText = `
+            margin:18px 0 8px;
+            color:#26364a;
+            font-size:15px;
+        `;
+
+        lista.appendChild(titulo);
+
+        categorias[categoria].forEach(produto => {
+
+            const item = document.createElement("div");
+
+            item.style.cssText = `
+                display:flex;
+                align-items:center;
+                justify-content:space-between;
+                gap:12px;
+                padding:12px;
+                border:1px solid #e5e9ef;
+                border-radius:9px;
+            `;
+
+            const informacoes = document.createElement("div");
+
+            informacoes.innerHTML = `
+                <strong></strong>
+                <div style="
+                    color:#718096;
+                    font-size:13px;
+                    margin-top:4px;
+                "></div>
+            `;
+
+            informacoes.querySelector("strong").textContent =
+                produto.nome;
+
+            informacoes.querySelector("div").textContent =
+                `R$ ${produto.preco.toFixed(2).replace(".", ",")}`;
+
+            const botao = document.createElement("button");
+
+            botao.type = "button";
+            botao.textContent = "Adicionar";
+
+            botao.style.cssText = `
+                background:#26364a;
+                color:white;
+                border:none;
+                border-radius:7px;
+                padding:9px 13px;
+                cursor:pointer;
+                font-family:inherit;
+            `;
+
+            botao.addEventListener("click", () => {
+
+                console.log(
+                    "Produto selecionado:",
+                    produto
+                );
+
+            });
+
+            item.appendChild(informacoes);
+            item.appendChild(botao);
+
+            lista.appendChild(item);
+
+        });
+
+    });
 
 }
