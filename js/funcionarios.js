@@ -407,12 +407,34 @@ function abrirAba(nomeAba) {
     const campoPesquisa = document.getElementById(
         "pesquisaProdutoCrediario"
     );
+if (nomeAba === "crediario") {
+
+    carregarFuncionariosCrediario();
+
+    carregarProdutosCrediario();
+
+    const campoPesquisa = document.getElementById(
+        "pesquisaProdutoCrediario"
+    );
 
     if (campoPesquisa) {
 
         campoPesquisa.addEventListener("input", () => {
             exibirProdutosCrediario(campoPesquisa.value);
         });
+
+    }
+
+    const botaoAdicionarProduto = document.getElementById(
+        "btnAdicionarProdutoCrediario"
+    );
+
+    if (botaoAdicionarProduto) {
+
+        botaoAdicionarProduto.addEventListener(
+            "click",
+            adicionarProdutoCarrinhoCrediario
+        );
 
     }
 
@@ -682,6 +704,12 @@ let cancelarObservacaoProdutos = null;
 
 let produtosDisponiveisCrediario = [];
 
+// =====================================================
+// CARRINHO DO CREDIÁRIO
+// =====================================================
+
+let carrinhoCrediario = [];
+
 function carregarProdutosCrediario() {
 
     if (cancelarObservacaoProdutos) {
@@ -852,5 +880,176 @@ function exibirProdutosCrediario(termo = "") {
         resultados.appendChild(item);
 
     });
+
+}
+
+
+// =====================================================
+// ADICIONAR PRODUTO AO CARRINHO
+// =====================================================
+
+function adicionarProdutoCarrinhoCrediario() {
+
+    const produto = window.produtoSelecionadoCrediario;
+
+    const campoQuantidade = document.getElementById(
+        "quantidadeProdutoCrediario"
+    );
+
+    const quantidade = Number(campoQuantidade.value);
+
+    if (!produto) {
+        alert("Selecione um produto primeiro.");
+        return;
+    }
+
+    if (!Number.isInteger(quantidade) || quantidade <= 0) {
+        alert("Informe uma quantidade válida.");
+        return;
+    }
+
+    const produtoExistente = carrinhoCrediario.find(
+        item => item.id === produto.id
+    );
+
+    if (produtoExistente) {
+
+        produtoExistente.quantidade += quantidade;
+
+        produtoExistente.subtotal =
+            produtoExistente.quantidade * produtoExistente.preco;
+
+    } else {
+
+        carrinhoCrediario.push({
+
+            id: produto.id,
+            nome: produto.nome,
+            preco: produto.preco,
+            quantidade: quantidade,
+            subtotal: produto.preco * quantidade
+
+        });
+
+    }
+
+    atualizarCarrinhoCrediario();
+
+    campoQuantidade.value = 1;
+
+    document.getElementById(
+        "produtoSelecionadoCrediario"
+    ).style.display = "none";
+
+    document.getElementById(
+        "pesquisaProdutoCrediario"
+    ).value = "";
+
+    window.produtoSelecionadoCrediario = null;
+
+}
+
+
+// =====================================================
+// ATUALIZAR VISUAL DO CARRINHO
+// =====================================================
+
+function atualizarCarrinhoCrediario() {
+
+    const carrinho = document.getElementById(
+        "carrinhoCrediario"
+    );
+
+    const campoTotal = document.getElementById(
+        "totalConsumoCrediario"
+    );
+
+    if (!carrinho || !campoTotal) return;
+
+    carrinho.innerHTML = "";
+
+    if (carrinhoCrediario.length === 0) {
+
+        carrinho.innerHTML = `
+            <p style="color:#718096;">
+                Nenhum produto adicionado.
+            </p>
+        `;
+
+        campoTotal.textContent = "R$ 0,00";
+
+        return;
+    }
+
+    let total = 0;
+
+    carrinhoCrediario.forEach(produto => {
+
+        total += produto.subtotal;
+
+        const item = document.createElement("div");
+
+        item.style.cssText = `
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            padding:13px;
+            border:1px solid #e5e9ef;
+            border-radius:9px;
+        `;
+
+        const informacoes = document.createElement("div");
+
+        const nome = document.createElement("strong");
+        nome.textContent = produto.nome;
+
+        const detalhes = document.createElement("p");
+
+        detalhes.style.cssText = `
+            margin:5px 0 0;
+            color:#718096;
+            font-size:13px;
+        `;
+
+        detalhes.textContent =
+            `${produto.quantidade} x ${produto.preco.toLocaleString(
+                "pt-BR",
+                {
+                    style: "currency",
+                    currency: "BRL"
+                }
+            )}`;
+
+        const subtotal = document.createElement("strong");
+
+        subtotal.style.color = "#4778bb";
+
+        subtotal.textContent =
+            produto.subtotal.toLocaleString(
+                "pt-BR",
+                {
+                    style: "currency",
+                    currency: "BRL"
+                }
+            );
+
+        informacoes.appendChild(nome);
+        informacoes.appendChild(detalhes);
+
+        item.appendChild(informacoes);
+        item.appendChild(subtotal);
+
+        carrinho.appendChild(item);
+
+    });
+
+    campoTotal.textContent = total.toLocaleString(
+        "pt-BR",
+        {
+            style: "currency",
+            currency: "BRL"
+        }
+    );
 
 }
