@@ -5,18 +5,222 @@
 <head>
 
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Funcionários | Hotel do Baú</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f5f6f8;
+            color: #303846;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* MENU LATERAL */
+
+        .sidebar {
+            width: 250px;
+            background: #26364a;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-subtitle {
+            text-align: center;
+            font-size: 11px;
+            color: #b9c4d1;
+            margin-bottom: 40px;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .menu button {
+            border: none;
+            background: transparent;
+            color: #dce3eb;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: left;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .menu button:hover,
+        .menu button.ativo {
+            background: #3b506b;
+            color: white;
+        }
+
+        /* CONTEÚDO */
+
+        .conteudo {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .cabecalho {
+            margin-bottom: 35px;
+        }
+
+        .cabecalho h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            margin-bottom: 6px;
+        }
+
+        .cabecalho p {
+            color: #7b8491;
+            font-size: 13px;
+        }
+
+        .painel {
+            background: white;
+            border-radius: 14px;
+            padding: 30px;
+            min-height: 350px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .painel h2 {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .painel p {
+            color: #7b8491;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 700px) {
+
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .sidebar-subtitle {
+                margin-bottom: 20px;
+            }
+
+            .menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .menu button {
+                flex: 1;
+                text-align: center;
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .conteudo {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
 
 </head>
 
 <body>
 
-    <h1>Funcionários</h1>
+    <div class="layout">
 
-    <p>Área de gerenciamento de funcionários do Hotel do Baú.</p>
+        <aside class="sidebar">
+
+            <div class="logo">
+                HOTEL DO BAÚ
+            </div>
+
+            <div class="sidebar-subtitle">
+                GESTÃO DE FUNCIONÁRIOS
+            </div>
+
+            <nav class="menu">
+
+                <button class="ativo" data-aba="funcionarios">
+                    Funcionários
+                </button>
+
+                <button data-aba="crediario">
+                    Crediário
+                </button>
+
+                <button data-aba="historico">
+                    Histórico
+                </button>
+
+                <button data-aba="pagamentos">
+                    Pagamentos
+                </button>
+
+            </nav>
+
+        </aside>
+
+        <main class="conteudo">
+
+            <header class="cabecalho">
+
+                <h1>Funcionários</h1>
+
+                <p>
+                    Gerenciamento de funcionários e controle de crediário.
+                </p>
+
+            </header>
+
+            <section class="painel" id="areaPrincipal">
+
+                <h2>Funcionários</h2>
+
+                <p>
+                    Área de cadastro e gerenciamento de funcionários.
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
 
     <script type="module" src="js/funcionarios.js"></script>
 
